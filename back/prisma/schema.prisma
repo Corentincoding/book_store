@@ -1,0 +1,56 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output = "../src/generated/prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Book {
+  id          Int               @id @default(autoincrement())
+  title       String
+  author      String
+  price       Float             @default(0)
+  quantity    Int               @default(0)
+
+  lignes    CommandLign[]   // relation vers les lignes de commande
+}
+
+model Customer {
+  id               Int        @id @default(autoincrement())
+  first_name       String
+  last_name        String
+  address          String?
+  email            String     @unique
+
+  commandes Command[]  // relation vers les commandes
+}
+
+model Command {
+  id            Int               @id @default(autoincrement())
+  customer_id   Int
+  date          DateTime          @default(now())
+  status        String
+  total_price   Float?            // optionnel, peut être calculé à la volée
+
+  customer      Customer          @relation(fields: [customer_id], references: [id])
+  lignes        CommandLign[]   // relation vers les lignes
+}
+
+model CommandLign {
+  id                  Int       @id @default(autoincrement())
+  commande_id         Int
+  book_id             Int
+  command_quantity    Int
+
+  commande    Command  @relation(fields: [commande_id], references: [id])
+  book        Book      @relation(fields: [book_id], references: [id])
+}
